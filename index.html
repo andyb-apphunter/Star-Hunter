@@ -136,13 +136,41 @@ input{font:inherit}
 .setup{flex:1;padding:24px 18px;color:#fff}
 .setup h1{font-weight:900;font-size:34px;margin:6px 0 4px;text-align:center}
 .setup .card{background:#fff;color:#2a2340;border-radius:22px;padding:18px;margin-top:16px}
+
+/* ---- kid home, books, time together, jobs, pocket money ---- */
+.bookcard label{color:#2a2340!important;font-weight:800}
+.hmoney,.hlast,.tl,.tiers,.trun,.trun .small{color:#fff}
+.hmoney{font-weight:900;font-size:17px;margin:6px 2px 4px;opacity:.95}
+.hlast{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;font-weight:800;margin:6px 0}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:22px;padding:18px;margin-top:12px;font:inherit;cursor:pointer}
+.hcard.main{background:#fff;color:var(--ink)}
+.hcard .hk{font-size:13px;font-weight:900;opacity:.75}.hcard .hn{font-size:24px;font-weight:900}.hcard .hs{font-size:15px;font-weight:800;opacity:.8}
+.htiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.htile{border:0;border-radius:22px;padding:16px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font:inherit;font-size:18px;font-weight:900;color:var(--ink);cursor:pointer}
+.htile .he{font-size:34px}.htile.book{background:#FBE8C8}.htile.time{background:#CDECEE}
+.bookearn{background:var(--soft);border-radius:16px;padding:14px;text-align:center;font-weight:800}.bookearn b{display:block;font-size:34px;font-weight:900;color:var(--acc)}
+.tiers{display:grid;grid-template-columns:1fr auto;gap:6px 10px;background:rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;font-weight:800;margin:12px 0}
+.tl{font-weight:900;font-size:17px;margin:14px 2px 8px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.act{border:0;border-radius:18px;padding:16px;font:inherit;font-size:18px;font-weight:900;background:#fff;color:var(--ink);text-align:left;cursor:pointer}
+.act.on{background:var(--acc2);outline:4px solid #fff}
+.chip.surprise{background:#facc15;color:#2a2340}
+.trun{display:flex;flex-direction:column;align-items:center;gap:18px;min-height:85vh;padding-top:30px;text-align:center}
+.ring{width:240px;height:240px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc2) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+.ring>div{width:200px;height:200px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-content:center}
+.tleft{font-size:54px;font-weight:900;font-variant-numeric:tabular-nums}
+.jrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eee}
+.jname{flex:1;text-align:left;background:none;border:0;font:inherit;font-weight:800;padding:8px 0;cursor:pointer;color:inherit}
+.jbtn{width:42px;height:42px;border:0;border-radius:10px;background:#f1ecfb;font:inherit;font-weight:900;cursor:pointer}.jbtn:disabled{opacity:.3}
+.mcard{background:#faf8fe;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.mbar{height:10px;border-radius:5px;background:#ece6f7;overflow:hidden;margin:6px 0}.mbar i{display:block;height:100%;background:#8e44ec}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const VERSION='0.1.0';
+const VERSION='0.2.0';
 const KEY='starhunter-v1';
 
 /* ---------- helpers ---------- */
@@ -210,28 +238,28 @@ function avatarSVG(theme,av,size){
 
 /* ---------- default content ---------- */
 const DEF_TASKS={
-  bed:['🛏️','Get out of bed',1], toilet:['🚽','Go to the toilet',1], dress:['👕','Get dressed',2], brekkie:['🥣','Eat breakfast',1],
-  teeth:['🪥','Brush teeth',2], hair:['💇','Brush hair',1], shoes:['👟','Socks and shoes on',1], bag:['🎒','Pack school bag',2],
-  lunchbox:['🍱','Unpack lunchbox',1], homework:['📚','Homework or reading',3], bath:['🛁','Bath or shower',2], pjs:['🌙','Pyjamas on',1],
-  plate:['🍽️','Clear your plate',1], book:['📖','Pick a bedtime book',1], makebed:['🧸','Make your bed',2], tidy:['🧹','Tidy your room',3],
-  dog:['🐶','Feed the dog',2], washing:['🧺','Put washing away',2], table:['🍴','Help set the table',1], plants:['🪴','Water the plants',1], read:['📕','Read for 15 minutes',3], toys:['🧩','Pack away toys',2]
+  brekkie:['🥣','Breakfast',1], cleartable:['🧽','Clear table',1], dress:['👕','Get dressed',1], teeth:['🪥','Brush teeth',1],
+  hair:['💇','Brush hair',1], bag:['🎒','Pack bag',1], settable:['🍴','Set table',1], dinner:['🍽️','Eat dinner',1],
+  bath:['🛁','Bath or shower',1], pjs:['🌙','Get PJs on',1], tidylounge:['🛋️','Tidy lounge',1], tidyroom:['🧹','Tidy room',2]
 };
 function defaultTasks(){const o={};for(const[k,[e,n,s]]of Object.entries(DEF_TASKS))o[k]={id:k,emoji:e,name:n,stars:s};return o;}
-function defaultRoutines(){return{
-  school:{am:['bed','toilet','dress','brekkie','teeth','hair','shoes','bag'],pm:['lunchbox','homework','bath','pjs','plate','teeth','book']},
-  weekend:{am:['bed','dress','brekkie','teeth','makebed'],pm:['bath','pjs','teeth','book']},
-  holiday:{am:['bed','dress','brekkie','teeth','makebed','tidy'],pm:['bath','pjs','plate','teeth','book']}};}
-function defaultAnytime(){return[{t:'dog',bonus:false},{t:'toys',bonus:false},{t:'washing',bonus:true},{t:'table',bonus:true},{t:'plants',bonus:true},{t:'read',bonus:true}];}
-function newKid(name,theme,color){return{id:uid(),name,theme,avatar:{color,eyes:2,mouth:0,extra:1},sel:'am',routines:defaultRoutines(),anytime:defaultAnytime()};}
+function defaultRoutines(){const am=['brekkie','cleartable','dress','teeth','hair','bag'],pm=['settable','dinner','bath','pjs','teeth','tidylounge','tidyroom'];
+  return{school:{am:[...am],pm:[...pm]},weekend:{am:[...am],pm:[...pm]},holiday:{am:[...am],pm:[...pm]}};}
+function defaultAnytime(){return[];}
+const DEF_ACTIVITIES=['Lego','Bikes','Card hunt','Play city','Drawing','Board game','Guitar','Dad\'s pick'];
+function newKid(name,theme,color){return{id:uid(),name,theme,avatar:{color,eyes:2,mouth:0,extra:1},sel:'am',routines:defaultRoutines(),anytime:defaultAnytime(),books:false,amount:20};}
 
 /* ---------- state ---------- */
 let S=null, memOnly=false;
 function load(){try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){memOnly=true;}
-  if(!S)S={v:1,setup:false,pin:'',kids:[],tasks:defaultTasks(),log:[],dayOverride:{},holidayMode:false,sound:true,routineBonus:2};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memOnly=true;}}
+  if(!S)S={v:1,setup:false,pin:'',kids:[],tasks:defaultTasks(),log:[],dayOverride:{},holidayMode:false,sound:true,routineBonus:2};
+  S.activities=S.activities||[...DEF_ACTIVITIES];S.bookTiers=S.bookTiers||[[50,2],[150,4],[300,6],[100000,10]];S.bookCents=S.bookCents??20;S.paid=S.paid||{};S.dayTypes=S.dayTypes||{};S.timeLog=S.timeLog||[];
+  (S.kids||[]).forEach(k=>{if(k.amount==null)k.amount=20;if(k.books==null)k.books=false;});}
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memOnly=true;}if(typeof cloudPush==='function')cloudPush();}
 load();
 
 function dayType(){const t=today();if(S.dayOverride[t])return S.dayOverride[t];if(S.holidayMode)return 'holiday';const w=new Date().getDay();return(w===0||w===6)?'weekend':'school';}
+function dayTypeOn(d){if(d===today())return dayType();if(S.dayOverride[d])return S.dayOverride[d];if(S.dayTypes[d])return S.dayTypes[d];if(S.holidayMode)return 'holiday';const w=new Date(d+'T12:00:00').getDay();return(w===0||w===6)?'weekend':'school';}
 const DT_NAME={school:'School day',weekend:'Weekend',holiday:'Holiday'};
 const kidById=id=>S.kids.find(k=>k.id===id);
 const rk=k=>dayType()+'-'+(k.sel||'am');
@@ -248,13 +276,18 @@ let toastTimer=null, wakeLock=null;
 function setTheme(theme){document.body.className=theme?'t-'+theme:'';const m=document.querySelector('meta[name=theme-color]');m.content=getComputedStyle(document.body).getPropertyValue('--bg1').trim()||'#2b1b4a';}
 
 function render(){
-  const a=$('#app');
+  const a=$('#app');try{if(S.setup)S.dayTypes[today()]=dayType();}catch(e){}
   if(ui.screen==='setup'){setTheme('monster');a.innerHTML=viewSetup();return;}
   if(ui.screen==='who'){setTheme('');a.innerHTML=viewWho();releaseWake();return;}
   if(ui.screen==='kid'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewKid(k);keepAwake();return;}
   if(ui.screen==='custom'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewCustom(k);return;}
   if(ui.screen==='pin'){setTheme('');a.innerHTML=viewPin();return;}
   if(ui.screen==='parent'){setTheme('');a.innerHTML=viewParent();return;}
+  if(ui.screen==='jobs'){setTheme('');a.innerHTML=viewJobs();return;}
+  if(ui.screen==='home'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewHome(k);releaseWake();return;}
+  if(ui.screen==='book'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewBook(k);return;}
+  if(ui.screen==='time'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewTime(k);return;}
+  if(ui.screen==='timerun'){setTheme('dino');a.innerHTML=viewTimeRun();keepAwake();runTimer();return;}
 }
 
 /* ---------- views ---------- */
@@ -284,7 +317,7 @@ function viewKid(k){
   else if(idx===-1){const skips=st.filter(x=>x==='skip').length;
     main=`<div class="alldone"><div class="dance">${avatarSVG(k.theme,k.avatar,150)}</div><h2>${k.sel==='am'?'Morning':'Evening'} done!</h2>
      <p>${skips?`${skips} skipped — finish them all next time for a bonus!`:`No skips! +${S.routineBonus} bonus ⭐`}</p>
-     ${k.sel==='am'?'<button class="btn2" data-act="sel" data-v="pm">🌙 See evening jobs</button>':''}<button class="btn2" data-act="back">Back to start</button></div>`;}
+     ${k.sel==='am'?'<button class="btn2" data-act="sel" data-v="pm">🌙 See evening jobs</button>':''}<button class="btn2" data-act="home">Back to start</button></div>`;}
   else {const t=S.tasks[s[idx]];
     main=`<button class="speak" data-act="speak" aria-label="Read it out">🔊</button>
      <div class="dots">${dots}</div><div class="lbl">JOB ${idx+1} OF ${s.length}</div>
@@ -292,24 +325,24 @@ function viewKid(k){
      <button class="btn-done" data-act="done">✅ Done!</button><button class="btn-skip" data-act="skip">Skip this one</button>`;}
   const any=k.anytime.map((a,i)=>{const t=S.tasks[a.t];if(!t)return'';const done=!!entry(k,'any:'+i,'any');
     return `<button class="tile ${done?'done':''}" data-act="any" data-i="${i}">${a.bonus?'<span class="bonus">BONUS</span>':'<span class="req">TODAY</span>'}<span class="e">${t.emoji}</span><span class="n">${esc(t.name)}</span><span class="s">${starStr(t.stars)}</span></button>`;}).join('');
-  return `<div class="top"><button class="back" data-act="back" aria-label="Back">‹</button>
+  return `<div class="top"><button class="back" data-act="home" aria-label="Back">‹</button>
    <button class="me" data-act="custom">${avatarSVG(k.theme,k.avatar,48)}<span class="nm">${esc(k.name)}</span></button>
    <span class="pill">⭐ ${weekStars(k)}</span></div>
    <div class="seg"><button class="${k.sel==='am'?'on':''}" data-act="sel" data-v="am">☀️ Morning</button><button class="${k.sel==='pm'?'on':''}" data-act="sel" data-v="pm">🌙 Evening</button></div>
    <div class="daytype">${DT_NAME[dt]}</div>
    <div class="now">${main}</div>
-   <div class="any"><h3>Anytime jobs</h3><div class="strip">${any}</div></div>`;
+   ${any?`<div class="any"><h3>Anytime jobs</h3><div class="strip">${any}</div></div>`:''}`;
 }
 
 function viewCustom(k){const sp=THEMES[k.theme].species, av=k.avatar;
-  return `<div class="top"><button class="back" data-act="kid" aria-label="Back">‹</button><span class="nm" style="font-size:24px;font-weight:900;flex:1">Make your ${sp==='alien'?'alien':sp}!</span></div>
+  return `<div class="top"><button class="back" data-act="home" aria-label="Back">‹</button><span class="nm" style="font-size:24px;font-weight:900;flex:1">Make your ${sp==='alien'?'alien':sp}!</span></div>
   <div class="cust"><div class="prev dance">${avatarSVG(k.theme,av,170)}</div>
    <h3>Theme</h3><div class="opts">${Object.entries(THEMES).map(([id,t])=>`<button class="opt themeopt ${k.theme===id?'on':''}" data-act="cTheme" data-v="${id}"><span class="e">${t.e}</span>${t.name}</button>`).join('')}</div>
    <h3>Colour</h3><div class="opts">${COLOURS.map(c=>`<button class="sw ${av.color===c?'on':''}" style="background:${c}" data-act="cColor" data-v="${c}" aria-label="colour"></button>`).join('')}</div>
    <h3>Eyes</h3><div class="opts">${[1,2,3].map(n=>`<button class="opt ${av.eyes===n?'on':''}" data-act="cEyes" data-v="${n}">${'👁️'.repeat(n)}</button>`).join('')}</div>
    <h3>Mouth</h3><div class="opts">${MOUTHS.map((m,i)=>`<button class="opt ${av.mouth===i?'on':''}" data-act="cMouth" data-v="${i}">${['🙂','😬','😮','😁'][i]}</button>`).join('')}</div>
    <h3>Extra</h3><div class="opts">${EXTRAS[sp].map((x,i)=>`<button class="opt ${av.extra===i?'on':''}" data-act="cExtra" data-v="${i}" style="font-size:16px">${x}</button>`).join('')}</div>
-   <button class="btn-done" style="margin-top:22px" data-act="kid">Looks great! ✅</button></div>`;}
+   <button class="btn-done" style="margin-top:22px" data-act="home">Looks great! ✅</button></div>`;}
 
 function viewPin(){const title=ui.pinNext==='newpin'?'New PIN':ui.pinNext==='confirm'?'Type it again':'Parent PIN';
   return `<div class="pin"><div style="font-size:40px">🔒</div><h2>${title}</h2>
@@ -328,12 +361,131 @@ function viewParent(){const t=today(), ov=S.dayOverride[t]||'auto';
     <div class="small" style="margin-top:8px">Now using: <b>${DT_NAME[dayType()]}</b>. Auto = school day Mon–Fri, weekend Sat–Sun.</div>
     <div class="chips" style="margin-top:10px"><button class="chip ${S.holidayMode?'on':''}" data-act="hol">🏖️ School holidays mode: ${S.holidayMode?'ON':'OFF'}</button></div></div>
    <div class="sec"><h3>This week (resets Sunday night)</h3>${rows}</div>
+   <div class="sec"><button class="pbtn" data-act="jobsOpen" style="width:100%;padding:14px;font-size:18px">✏️ Edit jobs</button></div>
+   ${moneySection()}${activitySection()}${syncSection()}
    <div class="sec"><h3>Kids</h3>${S.kids.map((k,i)=>`<div class="field"><label>Child ${i+1}</label><input data-name="${k.id}" value="${esc(k.name)}" maxlength="14"></div>`).join('')}
     <button class="pbtn" data-act="saveNames">Save names</button></div>
    <div class="sec"><h3>Settings</h3><div class="chips"><button class="chip ${S.sound?'on':''}" data-act="snd">🔊 Sounds ${S.sound?'ON':'OFF'}</button></div>
     <div style="margin-top:10px"><button class="pbtn grey" data-act="chpin">Change PIN</button><button class="pbtn grey" data-act="backup">Download backup</button></div></div>
    <div class="sec"><h3>Testing</h3><button class="pbtn red" data-act="resetToday">Clear today's progress</button>
-    <div class="small" style="margin-top:8px">Stage 1 · v${VERSION}. Task and routine editing comes in Stage 2.${memOnly?' ⚠️ Storage is unavailable here, so progress won\'t be kept.':''}</div></div></div>`;}
+    <div class="small" style="margin-top:8px">v${VERSION}${memOnly?' ⚠️ Storage is unavailable here, so progress won\'t be kept.':''}</div></div></div>`;}
+
+/* ---------- pocket money ---------- */
+const addDaysS=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return ds(x);};
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+function possibleOn(k,d){const dt=dayTypeOn(d),r=k.routines[dt]||{};let n=0;
+  for(const slot of ['am','pm']){const list=r[slot]||[];if(!list.length)continue;n+=list.reduce((a,t)=>a+((S.tasks[t]||{}).stars||0),0)+S.routineBonus;}return n;}
+function weekPay(k,ws){
+  const days=[...Array(7)].map((_,i)=>addDaysS(ws,i)),we=days[6];
+  const possible=days.reduce((a,d)=>a+possibleOn(k,d),0);
+  const es=S.log.filter(e=>e.k===k.id&&e.d>=ws&&e.d<=we);
+  const routine=es.filter(e=>e.r!=='book').reduce((a,e)=>a+(e.st||0),0);
+  const books=es.filter(e=>e.r==='book').reduce((a,e)=>a+(e.st||0),0);
+  const share=possible?Math.min(1,routine/possible):0;
+  const base=Math.round(share*(k.amount||0)*10)/10, extra=books*(S.bookCents||0)/100;
+  return{possible,routine,books,share,base,extra,total:Math.round((base+extra)*100)/100,paid:!!(S.paid[k.id]&&S.paid[k.id][ws])};
+}
+const lastWeekStart=()=>addDaysS(weekStart(),-7);
+/* ---------- kid home ---------- */
+function nextJob(k,slot){const dt=dayType(),list=((k.routines[dt]||{})[slot])||[],r=dt+'-'+slot;
+  const es=S.log.filter(e=>e.k===k.id&&e.d===today()&&e.r===r&&e.pos!=null);const done=es.length;
+  const i=list.findIndex((t,ix)=>!es.find(x=>x.pos===ix));return{n:list.length,done,next:i>=0?S.tasks[list[i]]:null};}
+function viewHome(k){
+  const w=weekPay(k,weekStart()),lw=weekPay(k,lastWeekStart()),am=nextJob(k,'am'),pm=nextJob(k,'pm'),dt=dayType();
+  const card=(slot,j,label)=>`<button class="hcard ${slot==='am'&&new Date().getHours()<12||slot==='pm'&&new Date().getHours()>=12?'main':''}" data-act="startSlot" data-v="${slot}">
+     <span class="hk">${DT_NAME[dt].toUpperCase()} · ${slot==='am'?'MORNING':'EVENING'}</span><span class="hn">${label}</span>
+     <span class="hs">${!j.n?'No jobs':j.next?`Next: ${esc(j.next.name)} · ${j.done} of ${j.n} done`:'All done! ⭐'}</span></button>`;
+  return `<div class="top"><button class="back" data-act="back" aria-label="Back">‹</button>
+    <button class="me" data-act="custom">${avatarSVG(k.theme,k.avatar,56)}<span class="nm">Hi ${esc(k.name)}!</span></button></div>
+   <div class="hmoney">⭐ ${weekStars(k)} this week · ${money(w.total)} so far</div>
+   ${(!lw.paid&&lw.total>0&&new Date().getDay()!==0)?`<div class="hlast">Last week: <b>${money(lw.total)}</b>${new Date().getDay()===6?' · spend it today!':' · spend from Saturday'}</div>`:''}
+   ${card('am',am,'Morning jobs')}${card('pm',pm,'Evening jobs')}
+   <div class="htiles">${k.books?`<button class="htile book" data-act="bookOpen"><span class="he">📚</span><span>I finished a book!</span></button>`:''}
+     <button class="htile time" data-act="timeOpen"><span class="he">👨‍👧‍👦</span><span>Time with Dad or Mum</span></button></div>
+   ${k.anytime&&k.anytime.length?'<button class="btn2" data-act="startSlot" data-v="am" style="margin-top:12px">Anytime jobs</button>':''}`;
+}
+/* ---------- I finished a book ---------- */
+const bookStars=p=>{p=+p||0;if(!p)return 0;for(const[max,st]of S.bookTiers)if(p<max)return st;return S.bookTiers[S.bookTiers.length-1][1];};
+function viewBook(k){const p=ui.bookPages||'';const st=bookStars(p);
+  return `<div class="top"><button class="back" data-act="home" aria-label="Back">‹</button><span class="nm" style="font-size:24px;font-weight:900;flex:1">I finished a book!</span></div>
+  <div class="card bookcard" style="color:#2a2340;margin-top:12px">
+   <div class="field"><label for="bt">What was it called?</label><input id="bt" maxlength="80" value="${esc(ui.bookTitle||'')}" autocomplete="off"></div>
+   <div class="field"><label for="bp">How many pages?</label><input id="bp" inputmode="numeric" maxlength="4" value="${esc(p)}" autocomplete="off" style="max-width:140px"></div>
+   <div class="bookearn"><div>This book earns</div><b id="bstars">${st} star${st===1?'':'s'}</b></div></div>
+  <div class="tiers">${S.bookTiers.map(([max,s2],i)=>{const lo=i?S.bookTiers[i-1][0]:1;return `<span>${max>=100000?`${lo} pages or more`:i?`${lo} to ${max-1} pages`:`Under ${max} pages`}</span><span>${s2} stars</span>`;}).join('')}</div>
+  <button class="btn-done" data-act="bookCheck">Ask a grown-up to check</button>
+  <div class="small" style="text-align:center;opacity:.85">A grown-up types the PIN to give the stars.</div>`;}
+/* ---------- you have my time ---------- */
+function viewTime(k){const T=ui.time||(ui.time={mins:30,until:'',act:null});
+  const durs=[[15,'15 min'],[30,'30 min'],[60,'1 hour']];
+  return `<div class="top"><button class="back" data-act="home" aria-label="Back">‹</button><span class="nm" style="font-size:24px;font-weight:900;flex:1">Time with Dad or Mum</span></div>
+  <div class="tl">How long?</div>
+  <div class="chips">${durs.map(([m,l])=>`<button class="chip ${!T.until&&T.mins===m?'on':''}" data-act="tDur" data-v="${m}">${l}</button>`).join('')}
+    <label class="chip ${T.until?'on':''}" style="display:inline-flex;gap:6px;align-items:center">Until <input type="time" id="tUntil" value="${esc(T.until)}" style="font:inherit;border:0;background:transparent;color:inherit;width:96px"></label></div>
+  <div class="tl" style="display:flex;justify-content:space-between;align-items:center">What shall we do?<button class="chip surprise" data-act="tSurprise">🎲 Surprise us!</button></div>
+  <div class="acts">${S.activities.map((a,i)=>`<button class="act ${T.act===i?'on':''}" data-act="tAct" data-v="${i}">${esc(a)}</button>`).join('')}</div>
+  <button class="btn-done" data-act="tStart" ${T.act==null?'disabled style="opacity:.5"':''}>${T.act==null?'Pick something to do':`Start: ${esc(S.activities[T.act])}`}</button>
+  <div class="small" style="text-align:center;opacity:.85">A grown-up types the PIN to start.</div>`;}
+function timeEndsAt(T){if(T.until){const[h,m]=T.until.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime();}return Date.now()+T.mins*60000;}
+let tTick=null;
+function viewTimeRun(k){const R=ui.run;const left=Math.max(0,R.end-Date.now()),tot=R.end-R.start,pct=Math.min(100,100*(1-left/tot));
+  const mm=Math.floor(left/60000),ss=Math.floor(left/1000)%60;
+  return `<div class="trun"><div class="tl">${esc(S.activities[R.act]||'Time together')}${R.with?' with '+esc(R.with):''}</div>
+   <div class="ring" style="--p:${pct}"><div><div class="tleft" id="tleft">${mm}:${pad2(ss)}</div><div class="small">left</div></div></div>
+   <div class="small" style="max-width:300px;margin:0 auto;text-align:center;font-size:16px">No phones. Just you. A chime plays when time's up.</div>
+   <button class="btn2" data-act="tStop" style="margin-top:auto">Finish early</button></div>`;}
+function runTimer(){clearInterval(tTick);tTick=setInterval(()=>{if(ui.screen!=='timerun'){clearInterval(tTick);return}const R=ui.run,left=R.end-Date.now();
+  if(left<=0){clearInterval(tTick);endTime(true);return}const el=$('#tleft');if(el)el.textContent=`${Math.floor(left/60000)}:${pad2(Math.floor(left/1000)%60)}`;
+  const r=document.querySelector('.ring');if(r)r.style.setProperty('--p',Math.min(100,100*(1-left/(R.end-R.start))));},500);}
+function endTime(full){const R=ui.run;S.timeLog.push({k:R.k,act:S.activities[R.act]||'',mins:Math.round((Math.min(Date.now(),R.end)-R.start)/60000),d:today()});save();
+  ui.run=null;releaseWake();if(full){const old=S.sound;S.sound=true;beep([784,988,1175,1568,1175,1568]);S.sound=old;if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);}
+  ui.screen='home';render();toast(full?'Time\'s up! That was fun 💛':'All done 💛');}
+/* ---------- grown-ups: edit jobs ---------- */
+function viewJobs(){const J=ui.jobs||(ui.jobs={k:S.kids[0]&&S.kids[0].id,dt:'school',slot:'am'});const k=kidById(J.k)||S.kids[0];if(!k)return'';
+  const list=(k.routines[J.dt]||(k.routines[J.dt]={am:[],pm:[]}))[J.slot]||[];const other=S.kids.find(x=>x.id!==k.id);
+  return `<div class="panel"><div class="hd"><button class="back" data-act="parentBack">‹</button><h2>Edit jobs</h2></div>
+   <div class="sec"><div class="chips">${S.kids.map(x=>`<button class="chip ${x.id===k.id?'on':''}" data-act="jKid" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:8px">${['school','weekend','holiday'].map(v=>`<button class="chip ${J.dt===v?'on':''}" data-act="jDt" data-v="${v}">${DT_NAME[v]}</button>`).join('')}</div>
+    <div class="chips" style="margin-top:8px"><button class="chip ${J.slot==='am'?'on':''}" data-act="jSlot" data-v="am">☀️ Morning</button><button class="chip ${J.slot==='pm'?'on':''}" data-act="jSlot" data-v="pm">🌙 Evening</button></div></div>
+   <div class="sec">${list.length?list.map((t,i)=>{const T=S.tasks[t]||{emoji:'❓',name:'(missing)',stars:0};return `<div class="jrow"><button class="jname" data-act="jEdit" data-v="${i}">${T.emoji} ${i+1}. ${esc(T.name)} <span class="small">${T.stars}⭐</span></button>
+      <button class="jbtn" data-act="jUp" data-v="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="jbtn" data-act="jDown" data-v="${i}" ${i===list.length-1?'disabled':''} aria-label="Move down">↓</button></div>`;}).join(''):'<div class="small">No jobs yet.</div>'}
+    <div class="small" style="margin-top:8px">Tap a job to rename it, change its picture or stars, or remove it.</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" data-act="jAdd">+ Add a job</button>${other?`<button class="pbtn grey" data-act="jCopy">Copy to ${esc(other.name)}</button>`:''}<button class="pbtn grey" data-act="jCopyDays">Copy to all day types</button></div></div></div>`;}
+function jobList(){const J=ui.jobs,k=kidById(J.k);return k.routines[J.dt][J.slot];}
+function jobModal(i){const isNew=i==null,T=isNew?{emoji:'⭐',name:'',stars:1}:S.tasks[jobList()[i]];
+  modal(`<h2>${isNew?'New job':'Edit job'}</h2>
+   <div class="field" style="text-align:left"><label for="jE">Picture (an emoji)</label><input id="jE" maxlength="4" value="${esc(T.emoji)}" style="font-size:28px;width:90px"></div>
+   <div class="field" style="text-align:left"><label for="jN">Name</label><input id="jN" maxlength="30" value="${esc(T.name)}"></div>
+   <div class="field" style="text-align:left"><label>Stars</label><div class="chips">${[1,2,3].map(n=>`<button class="chip ${T.stars===n?'on':''}" data-act="jStars" data-v="${n}">${'⭐'.repeat(n)}</button>`).join('')}</div></div>
+   ${isNew?'':'<div class="small" style="text-align:left">Changes show everywhere this job is used.</div>'}
+   <div class="row">${isNew?'<button data-act="closeM">Cancel</button>':`<button data-act="jDel" data-v="${i}" style="background:#fde2e2;color:#b42323">Remove</button>`}<button class="yes" data-act="jSave" data-v="${isNew?'':i}">Save</button></div>`);
+  ui.jStars=T.stars;}
+/* ---------- grown-ups: pocket money and activities ---------- */
+function moneySection(){const ws=weekStart(),lws=lastWeekStart();
+  return `<div class="sec"><h3>Pocket money</h3>${S.kids.map(k=>{const w=weekPay(k,ws),l=weekPay(k,lws);return `<div class="mcard">
+    <div class="stat"><b>${esc(k.name)}</b><span>$<input data-amt="${k.id}" inputmode="decimal" value="${k.amount}" style="width:56px;font:inherit;padding:4px 6px;border-radius:8px;border:1px solid #ddd"> a week at 100%</span></div>
+    <div class="mbar"><i style="width:${Math.round(w.share*100)}%"></i></div>
+    <div class="stat"><span>This week: ${w.routine} of ${w.possible} routine stars · ${Math.round(w.share*100)}%</span><span>${money(w.base)}</span></div>
+    ${w.books?`<div class="stat"><span>Books: ${w.books} stars × ${S.bookCents}c</span><span>+ ${money(w.extra)}</span></div>`:''}
+    <div class="stat" style="border-top:1px solid #eee;padding-top:8px"><span>Last week${l.paid?' · paid':', spend from Saturday'}</span><span><b>${money(l.total)}</b> ${l.paid?'':`<button class="pbtn" data-act="mPaid" data-v="${k.id}" style="padding:6px 10px;margin-left:6px">Mark paid</button>`}</span></div>
+    <div class="chips" style="margin-top:6px"><button class="chip ${k.books?'on':''}" data-act="mBooks" data-v="${k.id}">📚 Books earn stars: ${k.books?'ON':'OFF'}</button></div></div>`;}).join('')}
+   <div class="field" style="margin-top:10px"><label for="bc">Each book star adds (cents)</label><input id="bc" inputmode="numeric" value="${S.bookCents}" style="max-width:100px"></div>
+   <div class="small">100% is every star available from that week's routines, including no-skip bonuses. Weeks reset Sunday night.</div></div>`;}
+function activitySection(){return `<div class="sec"><h3>Time together: activities</h3><div class="chips">${S.activities.map((a,i)=>`<button class="chip" data-act="aDel" data-v="${i}" aria-label="Remove ${esc(a)}">${esc(a)} ✕</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:8px"><input id="aNew" maxlength="24" placeholder="Add an activity" style="flex:1;padding:10px;border-radius:12px;border:1px solid #ddd;font:inherit"><button class="pbtn" data-act="aAdd">Add</button></div></div>`;}
+/* ---------- back up and sync (Hunter Core, your household) ---------- */
+let HC=null,pushT=null,lastJson='';
+function cloudPush(){clearTimeout(pushT);pushT=setTimeout(()=>{if(!HC||!HC.user||HC.access!=='invited'||!HC.house)return;const j=JSON.stringify(S);if(j===lastJson)return;lastJson=j;
+  HC.store('house').set('state',{json:j,updated:S.updated||Date.now()}).catch(e=>console.warn('star sync',e));},1000);}
+function syncSection(){const on=HC&&HC.user&&HC.access==='invited';
+  return `<div class="sec"><h3>Back up and sync</h3><div class="small">${on?(HC.house?`Signed in as <b>${esc(HC.user.email)}</b>. Stars, jobs and pocket money back up to your household, and show on your phones.`:'Signed in, but no household was found. Set one up in Calm Hunter first.'):'Sign in once on this tablet (Andrew or Caitlin) to back everything up to your household.'}</div>
+   ${on?'':'<button class="pbtn" data-act="signIn" style="margin-top:8px">Sign in with Google</button>'}</div>`;}
+import('https://andyb-apphunter.github.io/hunter-core/core.js').then(m=>m.Hunter.start({app:'star',name:'Star Hunter',version:VERSION,household:true})).then(h=>{HC=h;let stop=null;
+  h.onReady(({user,house,access})=>{if(stop){stop();stop=null}if(ui.screen==='parent')render();if(!user||access!=='invited'||!house)return;
+    stop=h.store('house').watch('state',d=>{if(!d||!d.json){cloudPush();return}if(d.json===lastJson)return;
+      if((d.updated||0)>(S.updated||0)){try{lastJson=d.json;S=JSON.parse(d.json);load2();localStorage.setItem(KEY,d.json);if(!['timerun','book','time'].includes(ui.screen))render();}catch(e){console.warn(e)}}else cloudPush();});});
+}).catch(e=>console.warn('Hunter Core not loaded',e));
+function load2(){S.activities=S.activities||[...DEF_ACTIVITIES];S.bookTiers=S.bookTiers||[[50,2],[150,4],[300,6],[100000,10]];S.bookCents=S.bookCents??20;S.paid=S.paid||{};S.dayTypes=S.dayTypes||{};S.timeLog=S.timeLog||[];}
 
 /* ---------- feedback ---------- */
 let AC=null;
@@ -377,7 +529,10 @@ function pinDone(){
   const p=ui.pin;ui.pin='';
   if(ui.pinNext==='newpin'){ui.tmpPin=p;ui.pinNext='confirm';render();return;}
   if(ui.pinNext==='confirm'){if(p===ui.tmpPin){S.pin=p;save();ui.pinNext=null;ui.screen='parent';render();toast('PIN changed 🔒');}else{ui.pinNext='newpin';render();shakePin();}return;}
-  if(p===S.pin){ui.screen='parent';render();}else{render();shakePin();}
+  if(p===S.pin){const nx=ui.pinFor;ui.pinFor=null;
+    if(nx==='book'){const k=kidById(ui.kid),st=bookStars(ui.bookPages);addLog({k:k.id,t:'book',r:'book',s:'done',st,title:ui.bookTitle||'',pages:+ui.bookPages||0});save();ui.bookTitle='';ui.bookPages='';ui.screen='home';render();celebrate(k,st,true);toast(`Brilliant reading! +${st} ⭐`);return;}
+    if(nx==='time'){const T=ui.time;ui.run={k:ui.kid,act:T.act,start:Date.now(),end:timeEndsAt(T)};ui.screen='timerun';render();return;}
+    ui.screen='parent';render();}else{render();shakePin();}
 }
 function shakePin(){const d=$('#pd');if(d){d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),450);}if(navigator.vibrate)navigator.vibrate(150);}
 
@@ -389,8 +544,38 @@ document.addEventListener('click',e=>{
       if(!n1||!n2){er.textContent='Please enter both names.';return;}
       if(!/^\d{4}$/.test(p1)){er.textContent='The PIN needs to be 4 numbers.';return;}
       if(p1!==p2){er.textContent='The two PINs don\'t match.';return;}
-      S.kids=[newKid(n1,'monster','#8e44ec'),newKid(n2,'dino','#34c38f')];S.pin=p1;S.setup=true;save();ui.screen='who';render();break;}
-    case 'pick':ui.kid=b.dataset.id;ui.screen='kid';render();beep([523,784]);break;
+      S.kids=[newKid(n1,'monster','#8e44ec'),newKid(n2,'dino','#34c38f')];S.kids[0].books=true;S.pin=p1;S.setup=true;save();ui.screen='who';render();break;}
+    case 'home':closeModal();ui.screen='home';render();break;
+    case 'startSlot':k.sel=v;save();ui.screen='kid';render();break;
+    case 'bookOpen':ui.screen='book';render();break;
+    case 'bookCheck':{ui.bookTitle=($('#bt')||{}).value||'';ui.bookPages=(($('#bp')||{}).value||'').replace(/\D/g,'');if(!ui.bookTitle.trim()||!+ui.bookPages){toast('Type the book title and pages first');return;}ui.pin='';ui.pinNext=null;ui.pinFor='book';ui.screen='pin';render();break;}
+    case 'timeOpen':ui.time={mins:30,until:'',act:null};ui.screen='time';render();break;
+    case 'tDur':ui.time.mins=+v;ui.time.until='';render();break;
+    case 'tAct':ui.time.act=+v;render();break;
+    case 'tSurprise':{const n=S.activities.length;if(!n)return;let c=0;const spins=14+Math.floor(Math.random()*n);const iv=setInterval(()=>{ui.time.act=c%n;render();beep([600+40*(c%5)]);if(++c>spins){clearInterval(iv);ui.time.act=Math.floor(Math.random()*n);render();beep([784,1047]);}},90);break;}
+    case 'tStart':{const u=($('#tUntil')||{}).value;if(u)ui.time.until=u;if(ui.time.act==null)return;ui.pin='';ui.pinNext=null;ui.pinFor='time';ui.screen='pin';render();break;}
+    case 'tStop':clearInterval(tTick);endTime(false);break;
+    case 'jobsOpen':ui.screen='jobs';render();break;
+    case 'parentBack':ui.screen='parent';render();break;
+    case 'jKid':ui.jobs.k=v;render();break;
+    case 'jDt':ui.jobs.dt=v;render();break;
+    case 'jSlot':ui.jobs.slot=v;render();break;
+    case 'jUp':case 'jDown':{const L=jobList(),i=+v,j=act==='jUp'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save();render();break;}
+    case 'jEdit':jobModal(+v);break;
+    case 'jAdd':jobModal(null);break;
+    case 'jStars':ui.jStars=+v;document.querySelectorAll('[data-act=jStars]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));break;
+    case 'jSave':{const nm=($('#jN').value||'').trim(),em=($('#jE').value||'').trim()||'⭐';if(!nm){$('#jN').focus();return;}
+      if(v===''){const id='t'+uid();S.tasks[id]={id,emoji:em,name:nm,stars:ui.jStars||1};jobList().push(id);}else{const t=S.tasks[jobList()[+v]];t.name=nm;t.emoji=em;t.stars=ui.jStars||1;}
+      save();closeModal();render();break;}
+    case 'jDel':jobList().splice(+v,1);save();closeModal();render();break;
+    case 'jCopy':{const J=ui.jobs,from=kidById(J.k),to=S.kids.find(x=>x.id!==J.k);if(!to)return;(to.routines[J.dt]=to.routines[J.dt]||{am:[],pm:[]})[J.slot]=[...from.routines[J.dt][J.slot]];save();toast(`Copied to ${esc(to.name)}`);break;}
+    case 'jCopyDays':{const J=ui.jobs,k2=kidById(J.k),L=[...k2.routines[J.dt][J.slot]];['school','weekend','holiday'].forEach(d=>{(k2.routines[d]=k2.routines[d]||{am:[],pm:[]})[J.slot]=[...L];});save();toast('Copied to every day type');break;}
+    case 'mPaid':{const lws=lastWeekStart();(S.paid[v]=S.paid[v]||{})[lws]=true;save();render();toast('Marked as paid');break;}
+    case 'mBooks':{const kk=kidById(v);kk.books=!kk.books;save();render();break;}
+    case 'aDel':S.activities.splice(+v,1);save();render();break;
+    case 'aAdd':{const t=($('#aNew').value||'').trim();if(t){S.activities.push(t);save();render();}break;}
+    case 'signIn':if(HC)HC.signInWithGoogle().catch(err=>toast('Sign-in didn\'t work: '+esc(err.message||'')));break;
+    case 'pick':ui.kid=b.dataset.id;ui.screen='home';render();beep([523,784]);break;
     case 'back':closeModal();ui.screen='who';ui.kid=null;render();break;
     case 'kid':ui.screen='kid';render();break;
     case 'custom':ui.screen='custom';render();break;
@@ -419,7 +604,7 @@ document.addEventListener('click',e=>{
     case 'parent':ui.pin='';ui.pinNext=null;ui.screen='pin';render();break;
     case 'pk':if(ui.pin.length<4){ui.pin+=v;render();if(ui.pin.length===4)setTimeout(pinDone,150);}break;
     case 'pkDel':ui.pin=ui.pin.slice(0,-1);render();break;
-    case 'pinCancel':ui.pin='';ui.screen=ui.pinNext?'parent':'who';ui.pinNext=null;render();break;
+    case 'pinCancel':ui.pin='';ui.screen=ui.pinFor==='book'?'book':ui.pinFor==='time'?'time':ui.pinNext?'parent':'who';ui.pinFor=null;ui.pinNext=null;render();break;
     case 'dt':if(v==='auto')delete S.dayOverride[today()];else S.dayOverride[today()]=v;save();render();break;
     case 'hol':S.holidayMode=!S.holidayMode;save();render();break;
     case 'snd':S.sound=!S.sound;save();render();break;
@@ -430,6 +615,11 @@ document.addEventListener('click',e=>{
     case 'resetYes':S.log=S.log.filter(x=>x.d!==today());save();closeModal();render();toast('Today cleared');break;
   }
 });
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.amt){const kk=kidById(t.dataset.amt),n=parseFloat(t.value);if(kk&&n>=0){kk.amount=Math.round(n*100)/100;save();render();}}
+  if(t.id==='bc'){const n=parseInt(t.value,10);if(n>=0){S.bookCents=n;save();render();}}
+  if(t.id==='tUntil'&&ui.time){ui.time.until=t.value;render();}});
+document.addEventListener('input',e=>{if(e.target.id==='bp'){ui.bookPages=e.target.value.replace(/\D/g,'');ui.bookTitle=($('#bt')||{}).value||'';const st=bookStars(ui.bookPages),el=$('#bstars');if(el)el.textContent=st+' star'+(st===1?'':'s');}});
 // keep stars in sync if the date ticks over while open
 setInterval(()=>{const t=today();if(t!==ui.lastDay){ui.lastDay=t;render();}},60000);ui.lastDay=today();
 if(window.speechSynthesis)speechSynthesis.getVoices();
