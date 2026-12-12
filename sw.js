@@ -1,4 +1,4 @@
-const CACHE='star-hunter-0.2.0';
+const CACHE='star-hunter-0.3.0';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png',
  'fonts/nunito-latin-600-normal.woff2','fonts/nunito-latin-800-normal.woff2','fonts/nunito-latin-900-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});

@@ -164,13 +164,26 @@ input{font:inherit}
 .jbtn{width:42px;height:42px;border:0;border-radius:10px;background:#f1ecfb;font:inherit;font-weight:900;cursor:pointer}.jbtn:disabled{opacity:.3}
 .mcard{background:#faf8fe;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .mbar{height:10px;border-radius:5px;background:#ece6f7;overflow:hidden;margin:6px 0}.mbar i{display:block;height:100%;background:#8e44ec}
+
+/* ---- both kids side by side ---- */
+.bothcard{background:linear-gradient(140deg,#3b2a6b,#1f6f6a)}
+.bothav{display:flex}.bothav svg+svg{margin-left:-22px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 8px 0}
+.dcol{background:linear-gradient(160deg,var(--bg1),var(--bg2));border-radius:26px;padding:10px;display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.dhead{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:20px;margin-bottom:8px}.dhead span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dnow{background:#fff;color:#2a2340;border-radius:22px;padding:12px 10px;flex:1;display:flex;flex-direction:column;align-items:center;min-height:360px;position:relative}
+.dem{font-size:84px;line-height:1.1;margin:4px 0;animation:bob 2.4s ease-in-out infinite}
+.dname{font-size:24px;font-weight:900;text-align:center;line-height:1.1}
+.dbtn{font-size:24px;padding:16px 0}
+.dspeak{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:var(--soft);font-size:18px}
+.dalldone{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:20px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const VERSION='0.2.0';
+const VERSION='0.3.0';
 const KEY='starhunter-v1';
 
 /* ---------- helpers ---------- */
@@ -279,6 +292,7 @@ function render(){
   const a=$('#app');try{if(S.setup)S.dayTypes[today()]=dayType();}catch(e){}
   if(ui.screen==='setup'){setTheme('monster');a.innerHTML=viewSetup();return;}
   if(ui.screen==='who'){setTheme('');a.innerHTML=viewWho();releaseWake();return;}
+  if(ui.screen==='duo'){setTheme('');a.innerHTML=viewDuo();keepAwake();return;}
   if(ui.screen==='kid'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewKid(k);keepAwake();return;}
   if(ui.screen==='custom'){const k=kidById(ui.kid);setTheme(k.theme);a.innerHTML=viewCustom(k);return;}
   if(ui.screen==='pin'){setTheme('');a.innerHTML=viewPin();return;}
@@ -307,7 +321,24 @@ function viewWho(){return `<button class="gear" data-act="parent" aria-label="Pa
  <div class="who"><div style="text-align:center;font-size:44px">⭐</div><h1>Star Hunter</h1><div class="sub">Who's playing?</div>
  <div class="kidcards">${S.kids.map(k=>`<button class="kidcard t-${k.theme}" data-act="pick" data-id="${k.id}">
    ${avatarSVG(k.theme,k.avatar,110)}<div><div class="nm">${esc(k.name)}</div><div class="st">⭐ ${weekStars(k)} this week</div></div></button>`).join('')}
+ ${S.kids.length>1?`<button class="kidcard bothcard" data-act="pickBoth"><span class="bothav">${S.kids.map(k=>avatarSVG(k.theme,k.avatar,70)).join('')}</span><div><div class="nm">Both of us</div><div class="st">Jobs side by side</div></div></button>`:''}
  </div></div>`;}
+function duoCol(k,slot){
+  const s=seq(k), st=seqState(k), idx=st.findIndex(x=>x===null);
+  const dots=s.map((t,i)=>`<span class="dot ${st[i]==='done'?'done':st[i]==='skip'?'skip':i===idx?'cur':''}"></span>`).join('');
+  let body;
+  if(!s.length)body=`<div class="dalldone"><div style="font-size:54px">🌈</div><b>No jobs here</b></div>`;
+  else if(idx===-1){const skips=st.filter(x=>x==='skip').length;body=`<div class="dalldone"><div class="dance">${avatarSVG(k.theme,k.avatar,96)}</div><b>All done!</b><div class="small">${skips?`${skips} skipped`:`No skips! +${S.routineBonus} ⭐`}</div></div>`;}
+  else{const t=S.tasks[s[idx]];body=`<div class="dots">${dots}</div><div class="lbl">JOB ${idx+1} OF ${s.length}</div>
+    <button class="dspeak" data-act="dSpeak" data-kid="${k.id}" aria-label="Read it out">🔊</button>
+    <div class="dem">${t.emoji}</div><div class="dname">${esc(t.name)}</div><div class="stars">${starStr(t.stars)}</div>
+    <button class="btn-done dbtn" data-act="dDone" data-kid="${k.id}">✅ Done!</button><button class="btn-skip" data-act="dSkip" data-kid="${k.id}">Skip</button>`;}
+  return `<div class="dcol t-${k.theme}"><div class="dhead">${avatarSVG(k.theme,k.avatar,46)}<span>${esc(k.name)}</span><span class="pill">⭐ ${weekStars(k)}</span></div><div class="dnow">${body}</div></div>`;}
+function viewDuo(){const slot=S.kids[0].sel||'am',dt=dayType();
+  return `<div class="top"><button class="back" data-act="back" aria-label="Back">‹</button><span class="nm" style="font-size:22px;font-weight:900;flex:1">Together</span></div>
+   <div class="seg"><button class="${slot==='am'?'on':''}" data-act="dSel" data-v="am">☀️ Morning</button><button class="${slot==='pm'?'on':''}" data-act="dSel" data-v="pm">🌙 Evening</button></div>
+   <div class="daytype">${DT_NAME[dt]}</div>
+   <div class="duo">${S.kids.map(k=>duoCol(k,slot)).join('')}</div>`;}
 
 function viewKid(k){
   const s=seq(k), st=seqState(k), idx=st.findIndex(x=>x===null), dt=dayType();
@@ -575,6 +606,14 @@ document.addEventListener('click',e=>{
     case 'aDel':S.activities.splice(+v,1);save();render();break;
     case 'aAdd':{const t=($('#aNew').value||'').trim();if(t){S.activities.push(t);save();render();}break;}
     case 'signIn':if(HC)HC.signInWithGoogle().catch(err=>toast('Sign-in didn\'t work: '+esc(err.message||'')));break;
+    case 'pickBoth':ui.kid=null;S.kids.forEach(x=>x.sel=new Date().getHours()<12?'am':'pm');save();ui.screen='duo';render();beep([523,659,784]);break;
+    case 'dSel':S.kids.forEach(x=>x.sel=v);save();render();break;
+    case 'dDone':doSeq(kidById(b.dataset.kid),'done');break;
+    case 'dSpeak':{const kk=kidById(b.dataset.kid),t=S.tasks[seq(kk)[seqState(kk).findIndex(x=>x===null)]];if(t)speak(kk.name+', '+t.name);break;}
+    case 'dSkip':{const kk=kidById(b.dataset.kid),t=S.tasks[seq(kk)[seqState(kk).findIndex(x=>x===null)]];if(!t)return;
+      modal(`<div style="font-size:60px">${t.emoji}</div><h2>${esc(kk.name)}, skip “${esc(t.name)}”?</h2><div>No stars for skipped jobs, and Mum and Dad will see it.</div>
+       <div class="row"><button data-act="closeM">Keep going</button><button class="yes" data-act="dSkipYes" data-kid="${kk.id}">Skip it</button></div>`);break;}
+    case 'dSkipYes':closeModal();doSeq(kidById(b.dataset.kid),'skip');break;
     case 'pick':ui.kid=b.dataset.id;ui.screen='home';render();beep([523,784]);break;
     case 'back':closeModal();ui.screen='who';ui.kid=null;render();break;
     case 'kid':ui.screen='kid';render();break;
