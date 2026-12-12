@@ -232,13 +232,35 @@ html.look-night .panel .jbtn{background:#2f2f3c;color:#f2f0f7}
 .btn-timer.up{background:#facc15;color:#2a2340}
 .btn-timer+.btn-done{margin-top:0}
 .dot.exc{background:#cbd5e1}
+
+/* ---- Night is fully dark: no light card with dark text anywhere, so a phone's own dark mode leaves it alone ---- */
+html.look-night body{background:#0b0b10;color:#f3f1f8}
+html.look-night .who,html.look-night .top,html.look-night .seg button,html.look-night .daytype,html.look-night .any h3,html.look-night .cust,html.look-night .pin,html.look-night .setup,html.look-night .hmoney,html.look-night .hlast,html.look-night .tl,html.look-night .tiers,html.look-night .trun,html.look-night .trun .small,html.look-night .gear,html.look-night .alldone,html.look-night .alldone h2,html.look-night .alldone p{color:#f3f1f8}
+html.look-night .now,html.look-night .dnow,html.look-night .card,html.look-night .modal,html.look-night .tile,html.look-night .act,html.look-night .hcard,html.look-night .hcard.main,html.look-night .hlast,html.look-night .tiers,html.look-night .bookearn,html.look-night .btn2,html.look-night .mcard,html.look-night .ring>div{background:#1c1c26;color:#f3f1f8;box-shadow:none}
+html.look-night .hcard.main{background:#2a2140;border:3px solid var(--acc)}
+html.look-night .htile.book{background:#3a2a10;color:#ffe9c2}
+html.look-night .htile.time{background:#0f3236;color:#c9f4f4}
+html.look-night .tname,html.look-night .dname,html.look-night .modal h2,html.look-night .card label,html.look-night .bookcard label,html.look-night .field label{color:#f3f1f8!important}
+html.look-night .small,html.look-night .btn-skip,html.look-night .ratenote,html.look-night .goodwhy,html.look-night .lbl{color:#d6d1e4}
+html.look-night .speak,html.look-night .dspeak,html.look-night .back,html.look-night .pill,html.look-night .opt,html.look-night .pad button{background:#2a2a36;color:#f3f1f8}
+html.look-night .seg{background:#1c1c26}
+html.look-night .seg button.on{background:var(--acc);color:#fff}
+html.look-night .modal .row button,html.look-night .rn,html.look-night .chip,html.look-night .btn-timer{background:#2a2a36;color:#f3f1f8;border-color:#4a4a5e}
+html.look-night .modal .row .yes,html.look-night .rn.on,html.look-night .chip.on,html.look-night .act.on{background:var(--acc);color:#fff}
+html.look-night .btn-timer.run{background:#14532d;color:#dcfce7;border-color:#22c55e}
+html.look-night .btn-timer.up{background:#713f12;color:#fef3c7}
+html.look-night input,html.look-night textarea,html.look-night .field input{background:#2a2a36!important;color:#f3f1f8!important;border-color:#4a4a5e!important}
+html.look-night .dot{background:#3a3a48}
+html.look-night .dot.done{background:var(--acc2)}
+html.look-night .dot.cur{background:var(--acc)}
+html.look-night .kidcard,html.look-night .dcol{box-shadow:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const VERSION='0.4.2';
+const VERSION='0.4.3';
 const KEY='starhunter-v1';
 
 /* ---------- helpers ---------- */
