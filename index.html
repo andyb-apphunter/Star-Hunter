@@ -238,7 +238,7 @@ html.look-night .panel .jbtn{background:#2f2f3c;color:#f2f0f7}
 <div id="app"></div>
 <script>
 'use strict';
-const VERSION='0.4.1';
+const VERSION='0.4.2';
 const KEY='starhunter-v1';
 
 /* ---------- helpers ---------- */
@@ -345,8 +345,10 @@ let toastTimer=null, wakeLock=null;
 
 function setTheme(theme){document.body.className=theme?'t-'+theme:'';const m=document.querySelector('meta[name=theme-color]');m.content=getComputedStyle(document.body).getPropertyValue('--bg1').trim()||'#2b1b4a';}
 
+/* If the phone forces its own dark mode anyway, use our Night look so text stays readable */
+let _fd=null;function forcedDark(){if(_fd!==null)return _fd;try{const d=document.createElement('div');d.style.cssText='display:none;background-color:canvas;color-scheme:light';document.body.appendChild(d);const c=getComputedStyle(d).backgroundColor;d.remove();_fd=!!c&&c!=='rgb(255, 255, 255)'&&c!=='rgba(0, 0, 0, 0)'&&c!=='';}catch(e){_fd=false;}return _fd;}
 function render(){
-  document.documentElement.className='look-'+((S&&S.look)||'bright');
+  document.documentElement.className='look-'+(forcedDark()?'night':((S&&S.look)||'bright'));
   const a=$('#app');try{if(S.setup)S.dayTypes[today()]=dayType();}catch(e){}
   if(ui.screen==='setup'){setTheme('monster');a.innerHTML=viewSetup();return;}
   if(ui.screen==='who'){setTheme('');a.innerHTML=viewWho();releaseWake();return;}
@@ -455,7 +457,7 @@ function viewParent(){const t=today(), ov=S.dayOverride[t]||'auto';
       <div class="small" style="margin-top:8px">Now using: <b>${DT_NAME[dayType()]}</b>. Auto = school day Mon–Fri, weekend Sat–Sun.</div>
       <div class="chips" style="margin-top:10px"><button class="chip ${S.holidayMode?'on':''}" data-act="hol">🏖️ School holidays mode: ${S.holidayMode?'ON':'OFF'}</button></div></div>`},
     money:{e:'💰',t:'Pocket money',d:'Amounts, mark paid',html:moneySection()},
-    look:{e:'🎨',t:'Look and sound',d:({bright:'Bright',bold:'Bold colours',night:'Night'})[S.look]+(S.sound?' · sound on':' · sound off'),html:`<div class="sec"><h3>Look</h3><div class="chips">${[['bright','☀️ Bright'],['bold','🎨 Bold colours'],['night','🌙 Night']].map(([v,l])=>`<button class="chip ${S.look===v?'on':''}" data-act="look" data-v="${v}">${l}</button>`).join('')}</div><div class="small" style="margin-top:8px">Bright is easiest to read. Bold colours is the original dark style. Night is dim for evenings. This screen changes too, so you can see it straight away.</div></div>
+    look:{e:'🎨',t:'Look and sound',d:({bright:'Bright',bold:'Bold colours',night:'Night'})[S.look]+(S.sound?' · sound on':' · sound off'),html:`<div class="sec"><h3>Look</h3><div class="chips">${[['bright','☀️ Bright'],['bold','🎨 Bold colours'],['night','🌙 Night']].map(([v,l])=>`<button class="chip ${S.look===v?'on':''}" data-act="look" data-v="${v}">${l}</button>`).join('')}</div><div class="small" style="margin-top:8px">Bright is easiest to read. Bold colours is the original dark style. Night is dim for evenings. This screen changes too, so you can see it straight away.${forcedDark()?'<br><b>Your phone is forcing dark mode, so Night is being used. To choose another look, turn off dark mode for websites in your browser settings.</b>':''}</div></div>
       <div class="sec"><h3>Sound</h3><div class="chips"><button class="chip ${S.sound?'on':''}" data-act="snd">🔊 Sounds ${S.sound?'ON':'OFF'}</button></div></div>`},
     acts:{e:'👨‍👧‍👦',t:'Time together',d:`${S.activities.length} activities`,html:activitySection()},
     kids:{e:'🧒',t:'Kids and PIN',d:S.kids.map(k=>k.name).join(', '),html:`<div class="sec"><h3>Kids</h3>${S.kids.map((k,i)=>`<div class="field"><label>Child ${i+1}</label><input data-name="${k.id}" value="${esc(k.name)}" maxlength="14"></div>`).join('')}
