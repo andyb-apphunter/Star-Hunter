@@ -254,13 +254,19 @@ html.look-night .dot{background:#3a3a48}
 html.look-night .dot.done{background:var(--acc2)}
 html.look-night .dot.cur{background:var(--acc)}
 html.look-night .kidcard,html.look-night .dcol{box-shadow:none}
+
+.ratebtn{margin-top:14px;background:#facc15!important;color:#2a2340!important;font-size:22px}
+.raterow{text-align:left;margin:12px 0;padding-top:10px;border-top:1px solid rgba(0,0,0,.08)}
+.rname{font-weight:900;font-size:18px}
+.raterow .ratepick{justify-content:flex-start;margin:8px 0 0}
+html.look-night .raterow{border-color:#2f2f3c}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const VERSION='0.4.3';
+const VERSION='0.5.0';
 const KEY='starhunter-v1';
 
 /* ---------- helpers ---------- */
@@ -410,7 +416,7 @@ function duoCol(k,slot){
   const dots=s.map((t,i)=>`<span class="dot ${st[i]==='done'?'done':st[i]==='skip'?'skip':st[i]==='excused'?'exc':i===idx?'cur':''}"></span>`).join('');
   let body;
   if(!s.length)body=`<div class="dalldone"><div style="font-size:54px">🌈</div><b>No jobs here</b></div>`;
-  else if(idx===-1){const skips=st.filter(x=>x==='skip').length;body=`<div class="dalldone"><div class="dance">${avatarSVG(k.theme,k.avatar,96)}</div><b>All done!</b><div class="small">${skips?`${skips} skipped`:`No skips! +${S.routineBonus} ⭐`}</div></div>`;}
+  else if(idx===-1){const skips=st.filter(x=>x==='skip').length;body=`<div class="dalldone"><div class="dance">${avatarSVG(k.theme,k.avatar,96)}</div><b>All done!</b><div class="small">${skips?`${skips} skipped`:`No skips! +${S.routineBonus} ⭐`}</div>${rateBtn(k)}</div>`;}
   else{const t=S.tasks[s[idx]];body=`<div class="dots">${dots}</div><div class="lbl">JOB ${idx+1} OF ${s.length}</div>
     <button class="dspeak" data-act="dSpeak" data-kid="${k.id}" aria-label="Read it out">🔊</button>
      <div class="dem">${t.emoji}</div><div class="dname">${esc(t.name)}</div><div class="stars">${starStr(t.stars)}</div>${t.rate?`<div class="ratenote">Grown-up picks the stars</div>`:''}
@@ -430,6 +436,7 @@ function viewKid(k){
   else if(idx===-1){const skips=st.filter(x=>x==='skip').length;
     main=`<div class="alldone"><div class="dance">${avatarSVG(k.theme,k.avatar,150)}</div><h2>${k.sel==='am'?'Morning':'Evening'} done!</h2>
      <p>${skips?`${skips} skipped — finish them all next time for a bonus!`:`No skips! +${S.routineBonus} bonus ⭐`}</p>
+     ${rateBtn(k)}
      ${k.sel==='am'?'<button class="btn2" data-act="sel" data-v="pm">🌙 See evening jobs</button>':''}<button class="btn2" data-act="home">Back to start</button></div>`;}
   else {const t=S.tasks[s[idx]];
     main=`<button class="speak" data-act="speak" aria-label="Read it out">🔊</button>
@@ -650,14 +657,14 @@ function doSeq(k,status,o={}){
   const after=seqState(k), finished=after.every(x=>x!==null), clean=after.every(x=>x==='done'||x==='excused');
   if(finished&&clean)ids.push(addLog({k:k.id,t:'_bonus',r,s:'bonus',st:S.routineBonus}));
   save();render();
-  if(status==='done'){celebrate(k,got+(finished&&clean?S.routineBonus:0),finished);toast(o.pend?'Great job! A grown-up will add your stars ⭐':`Great job! +${got} ⭐`,ids);}
+  if(status==='done'){celebrate(k,got+(finished&&clean?S.routineBonus:0),finished);toast(o.pend?'Great job! A grown-up gives these stars at the end ⭐':`Great job! +${got} ⭐`,ids);}
   else if(status==='excused')toast('No problem. It won\'t count against you 👍',ids);
   else toast('Skipped — it\'s been noted',ids);
 }
 const curTask=k=>S.tasks[seq(k)[seqState(k).findIndex(x=>x===null)]];
 const pinOk=()=>{const v=($('#mPin')||{}).value||'';if(v===S.pin)return true;const m=$('#mPinMsg');if(m)m.textContent='That PIN isn\'t right';shakePin();return false;};
 const pinField=`<div class="field" style="text-align:left;margin-top:10px"><label for="mPin">Grown-up PIN</label><input id="mPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:140px;letter-spacing:6px;font-size:24px"><div id="mPinMsg" class="pinmsg"></div></div>`;
-function finishJob(k){const t=curTask(k);if(!t)return;if(!t.rate){doSeq(k,'done');return;}
+function finishJob(k){const t=curTask(k);if(!t)return;if(!t.rate){doSeq(k,'done');return;}doSeq(k,'done',{st:0,pend:true});return;
   ui.rateN=t.stars;ui.rateK=k.id;
   modal(`<div style="font-size:60px">${t.emoji}</div><h2>How did ${esc(k.name)} go with “${esc(t.name)}”?</h2>
    <div class="ratepick">${Array.from({length:t.stars+1},(_,n)=>`<button class="rn ${n===t.stars?'on':''}" data-act="rN" data-v="${n}">${n?'⭐'.repeat(n):'0'}</button>`).join('')}</div>
@@ -669,6 +676,14 @@ function skipModal(k){const t=curTask(k);if(!t)return;
    <button class="goodwhy" data-act="skipWhy">Grown-up: skipped for a good reason</button>
    <div id="whyBox" hidden><div class="small" style="text-align:left;margin-top:8px">It won't count against ${esc(k.name)}: the stars come off what's possible this week, and the no-skip bonus still counts.</div>${pinField}
     <div class="row"><button class="yes" data-act="skipOk" data-kid="${k.id}">Mark as a good reason</button></div></div>`);}
+/* Grown-up check at the end: stars for every job a grown-up rates, one PIN */
+const pendFor=k=>S.log.filter(e=>e.k===k.id&&e.pend&&e.d===today()&&e.r===rk(k)&&S.tasks[e.t]);
+function rateBtn(k){const p=pendFor(k);return p.length?`<button class="btn-done ratebtn" data-act="rateAll" data-kid="${k.id}">⭐ Grown-up: give the stars (${p.length} job${p.length>1?'s':''})</button>`:'';}
+function rateAllModal(k){const p=pendFor(k);if(!p.length)return;ui.rateAll={};p.forEach(e=>ui.rateAll[e.id]=S.tasks[e.t].stars);
+  modal(`<h2>How did ${esc(k.name)} go?</h2><div class="small">Pick the stars for each job, then enter the PIN once.</div>
+   ${p.map(e=>{const T=S.tasks[e.t];return `<div class="raterow"><div class="rname">${T.emoji} ${esc(T.name)}</div><div class="ratepick">${Array.from({length:T.stars+1},(_,n)=>`<button class="rn ${n===T.stars?'on':''}" data-act="rA" data-id="${e.id}" data-v="${n}">${n?'⭐'.repeat(n):'0'}</button>`).join('')}</div></div>`;}).join('')}
+   ${pinField}
+   <div class="row"><button data-act="closeM">Later</button><button class="yes" data-act="rAGive" data-kid="${k.id}">Give stars</button></div>`);}
 /* job timer (e.g. 2 minutes of brushing) */
 function timerBtn(k,t){if(!t.timer)return'';const T=(ui.kts||{})[k.id];
   if(T&&T.task===t.id){const left=Math.max(0,T.end-Date.now());return `<button class="btn-timer ${left?'run':'up'}" data-act="kTimer" data-kid="${k.id}" id="kt-${k.id}">${left?'⏱ '+mmss(left):'🎉 Time\'s up!'}</button>`;}
@@ -744,6 +759,10 @@ document.addEventListener('click',e=>{
     case 'skipYes':closeModal();doSeq(b.dataset.kid?kidById(b.dataset.kid):k,'skip');break;
     case 'skipWhy':{const w=$('#whyBox');if(w){w.hidden=false;b.hidden=true;setTimeout(()=>{const p=$('#mPin');if(p)p.focus();},50);}break;}
     case 'skipOk':if(!pinOk())return;closeModal();doSeq(kidById(b.dataset.kid),'excused');break;
+    case 'rateAll':rateAllModal(kidById(b.dataset.kid));break;
+    case 'rA':ui.rateAll[b.dataset.id]=+v;document.querySelectorAll(`[data-act=rA][data-id="${b.dataset.id}"]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));break;
+    case 'rAGive':{if(!pinOk())return;const kk=kidById(b.dataset.kid);let tot=0;for(const [id,n] of Object.entries(ui.rateAll||{})){const e=S.log.find(x=>x.id===id);if(e){e.st=n;delete e.pend;tot+=n;}}
+      closeModal();save();render();celebrate(kk,tot,true);toast(`+${tot} ⭐ for ${esc(kk.name)}`);break;}
     case 'rN':ui.rateN=+v;document.querySelectorAll('.rn').forEach(x=>x.classList.toggle('on',x.dataset.v===v));break;
     case 'rGive':if(!pinOk())return;closeModal();doSeq(kidById(b.dataset.kid),'done',{st:ui.rateN});break;
     case 'rLater':closeModal();doSeq(kidById(b.dataset.kid),'done',{st:0,pend:true});break;
